@@ -271,7 +271,7 @@
 
 .hero-player {
   position: absolute; z-index: 2;
-  left: 50%; top: 71.1vh; /* 640 / 900 */
+  left: 50%; top: 66vh; /* Figma 640 / 900 = 71.1vh, raised a little on request */
   transform: translateX(-50%);
   display: flex; align-items: center; gap: calc(22.124px * var(--s));
   padding: calc(25.285px * var(--s)) calc(31.606px * var(--s)) calc(25.285px * var(--s)) calc(25.285px * var(--s));
