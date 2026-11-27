@@ -1,0 +1,33 @@
+/* ==========================================================================
+   TOKENS — same palette and type as the Harmonic Rest LP (LPs/harmonic).
+   Figma: Yoga-16.07, 432 Hz Collection — Landing (Desktop), 1933:4983.
+   ========================================================================== */
+
+:root {
+  --paper: #fbf7f0;
+  --cream: #fffdf8;
+  --ink: #25322f;
+  --muted: #61716a;
+  --moss: #dfe8dc;
+  --clay-text: #9a5f4e;
+  --clay-text-hover: #b87862; /* Figma DS: Solid button hover */
+  --dark-forest: #26342f;
+
+  --chip-border: rgba(140, 158, 145, 0.35);
+
+  --font-heading: "Newsreader", Georgia, serif;
+  --font-body: "DM Sans", Arial, sans-serif;
+
+  /* Desktop scale. 1440 is the Figma frame (s = 1); large screens grow
+     type, spacing and the 1320 content column together. */
+  --s: 1;
+  --content-w: calc(1320px * var(--s));
+
+  --t-color: 200ms ease;
+  --t-transform: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 1680px) { :root { --s: 1.1; } }
+@media (min-width: 1920px) { :root { --s: 1.2; } }
+@media (min-width: 2240px) { :root { --s: 1.35; } }
+@media (min-width: 2560px) { :root { --s: 1.5; } }

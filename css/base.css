@@ -1,0 +1,64 @@
+/* ==========================================================================
+   BASE + TYPE + BUTTON
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: calc(16px * var(--s));
+  line-height: 1.65;
+  font-variation-settings: "opsz" 14;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+/* Figma text styles: Label, H2, H4, Feature, Body, Body Small */
+.label {
+  font-weight: 600;
+  font-size: calc(14px * var(--s)); line-height: calc(16px * var(--s));
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.h2 {
+  font-family: var(--font-heading); font-weight: 300;
+  font-size: calc(56px * var(--s)); line-height: calc(64px * var(--s));
+}
+.h4 {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: calc(24px * var(--s)); line-height: calc(30px * var(--s));
+}
+.feature {
+  font-family: var(--font-heading); font-weight: 300;
+  font-size: calc(42px * var(--s)); line-height: calc(50px * var(--s));
+}
+.body { font-size: calc(18px * var(--s)); line-height: calc(26px * var(--s)); }
+.body-sm { font-size: calc(16px * var(--s)); line-height: calc(24px * var(--s)); }
+
+/* Button — Figma component "Solid" (181:2332) */
+.btn {
+  min-height: calc(40px * var(--s));
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: calc(12px * var(--s) - 1px) calc(24px * var(--s));
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: calc(14px * var(--s)); line-height: calc(16px * var(--s));
+  letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-color), transform var(--t-transform);
+}
+.btn--primary { background: var(--clay-text); color: var(--cream); }
+.btn--primary:hover { background: var(--clay-text-hover); }
+.btn--primary:focus-visible { outline: 2px solid var(--clay-text); outline-offset: 2px; }
+.btn--primary:active { transform: translateY(1px); }

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 432 Hz Collection — Harmonic Rest</title>
+<meta name="description" content="Original, thoughtfully composed sound experiences for the moments your mind won’t switch off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sections.css">
+</head>
+<body>
+
+<!-- Figma: Yoga-16.07 › 432 Hz Collection — Landing (Desktop), node 1933:4983.
+     The first four modules are full-screen panels. Each next panel slides up
+     over the previous one (position: sticky stack, see sections.css). -->
+<main class="stack">
+
+  <!-- =================================================================
+       01 · HERO (1933:4984)
+       ================================================================= -->
+  <section class="panel hero" aria-labelledby="hero-title">
+    <img class="hero__photo" src="assets/img/hero-lake.jpg" alt="" fetchpriority="high">
+    <div class="hero__veil" aria-hidden="true"></div>
+
+    <header class="nav">
+      <p class="nav__logo">Harmonic Rest</p>
+    </header>
+
+    <div class="hero__content">
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__line hero__line--ink">Your day has stopped.</span>
+        <span class="hero__line hero__line--muted">Why hasn’t your mind?</span>
+      </h1>
+      <p class="body hero__lead">You finally have a moment to yourself, but your thoughts are still going. Even when you want to rest, finding a way to switch off can feel like one more thing to figure out.</p>
+      <a class="btn btn--primary" href="#listen">Get the 432 Hz Collection</a>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       02 + 03 · THOUGHT CHIPS → "Rest doesn't have to begin…"
+       (1933:5005 + 1933:5156, then 1933:5008)
+       One pinned scene: the chips lie at the bottom and move away from the
+       cursor; scrolling on scatters them and fades the line in.
+       ================================================================= -->
+  <section class="panel-pin scene" data-scene aria-labelledby="scene-title">
+    <div class="scene__stage" data-scene-stage>
+      <div class="scene__header" data-scene-header>
+        <p class="label scene__eyebrow">From doing to simply being</p>
+        <h2 class="h2 scene__title" id="scene-title">Being still isn’t always the same as feeling rested.</h2>
+        <p class="body scene__lead">The house is quieter. You’ve finally sat down. But your thoughts are still running through plans and everything waiting for tomorrow.</p>
+      </div>
+
+      <div class="chips" data-chips aria-hidden="true"></div>
+
+      <p class="feature scene__quote" data-scene-quote>Rest doesn’t have to begin with getting everything out of your head. Sometimes it can begin simply by listening.</p>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       04 · LISTEN MODULE (1933:5010)
+       ================================================================= -->
+  <section class="panel listen" id="listen" aria-labelledby="listen-title">
+    <div class="listen__inner">
+      <div class="listen__head">
+        <div class="listen__title">
+          <p class="label">A moment to listen</p>
+          <h2 class="h2" id="listen-title">Don’t just imagine it. Have a listen.</h2>
+        </div>
+        <p class="body listen__note">Five ways into the sound.</p>
+      </div>
+
+      <ul class="sound-cards" role="list">
+        <li class="sound-card" data-sound="assets/audio/descents.mp3">
+          <img class="sound-card__img" src="assets/img/card-descents.jpg" alt="" loading="lazy">
+          <span class="sound-card__shade" aria-hidden="true"></span>
+          <button class="sound-card__play" type="button" aria-label="Play The Descents" data-play></button>
+          <div class="sound-card__text">
+            <h3 class="h4 sound-card__name">The Descents</h3>
+            <p class="body-sm sound-card__desc">Follow a gentle progression.</p>
+            <span class="sound-card__progress" aria-hidden="true"><span data-progress></span></span>
+          </div>
+        </li>
+        <li class="sound-card" data-sound="assets/audio/pure-spectrum.mp3">
+          <img class="sound-card__img" src="assets/img/card-pure-spectrum.jpg" alt="" loading="lazy">
+          <span class="sound-card__shade" aria-hidden="true"></span>
+          <button class="sound-card__play" type="button" aria-label="Play Pure Spectrum" data-play></button>
+          <div class="sound-card__text">
+            <h3 class="h4 sound-card__name">Pure Spectrum</h3>
+            <p class="body-sm sound-card__desc">Settle into spacious sound.</p>
+            <span class="sound-card__progress" aria-hidden="true"><span data-progress></span></span>
+          </div>
+        </li>
+        <li class="sound-card" data-sound="assets/audio/acoustic-layers.mp3">
+          <img class="sound-card__img" src="assets/img/card-acoustic.jpg" alt="" loading="lazy">
+          <span class="sound-card__shade" aria-hidden="true"></span>
+          <button class="sound-card__play" type="button" aria-label="Play Acoustic Layers" data-play></button>
+          <div class="sound-card__text">
+            <h3 class="h4 sound-card__name">Acoustic Layers</h3>
+            <p class="body-sm sound-card__desc">Hear the warmth of real instruments.</p>
+            <span class="sound-card__progress" aria-hidden="true"><span data-progress></span></span>
+          </div>
+        </li>
+        <li class="sound-card" data-sound="assets/audio/nature-blends.mp3">
+          <img class="sound-card__img" src="assets/img/card-nature.jpg" alt="" loading="lazy">
+          <span class="sound-card__shade" aria-hidden="true"></span>
+          <button class="sound-card__play" type="button" aria-label="Play Nature Blends" data-play></button>
+          <div class="sound-card__text">
+            <h3 class="h4 sound-card__name">Nature Blends</h3>
+            <p class="body-sm sound-card__desc">Bring the outside in.</p>
+            <span class="sound-card__progress" aria-hidden="true"><span data-progress></span></span>
+          </div>
+        </li>
+        <li class="sound-card" data-sound="assets/audio/fifth-sound.mp3">
+          <img class="sound-card__img" src="assets/img/card-fifth.jpg" alt="" loading="lazy">
+          <span class="sound-card__shade" aria-hidden="true"></span>
+          <button class="sound-card__play" type="button" aria-label="Play Fifth sound" data-play></button>
+          <div class="sound-card__text">
+            <h3 class="h4 sound-card__name">Fifth sound</h3>
+            <p class="body-sm sound-card__desc">[Short description TBD]</p>
+            <span class="sound-card__progress" aria-hidden="true"><span data-progress></span></span>
+          </div>
+        </li>
+      </ul>
+
+      <a class="guide-pill" href="#">
+        <img class="guide-pill__thumb" src="assets/img/guide-thumb.png" alt="" width="28" height="28">
+        <span class="body-sm">A Little Guide to Listening</span>
+        <img class="guide-pill__arrow" src="assets/icons/arrow.svg" alt="" width="16" height="16">
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/chips.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

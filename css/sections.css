@@ -1,0 +1,268 @@
+/* ==========================================================================
+   STACK — full-screen panels that slide over each other.
+
+   .panel      sticks at the top; the next panel scrolls up over it.
+   .panel-pin  is taller than the screen (the scroll length of its scene).
+               It sticks once its bottom meets the screen bottom
+               (top = 100vh - height), so the panel after it slides over it.
+               Inside, .scene__stage sticks at the top for the whole scene.
+   ========================================================================== */
+
+.stack { position: relative; }
+
+.panel {
+  position: sticky; top: 0;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.panel-pin {
+  --pin-h: 280vh;
+  position: sticky; top: calc(100vh - var(--pin-h));
+  height: var(--pin-h);
+}
+
+/* Soft edge where a panel lies over the previous one */
+.scene,
+.listen { box-shadow: 0 -24px 60px rgba(20, 28, 25, 0.16); }
+
+.hero   { z-index: 1; }
+.scene  { z-index: 2; }
+.listen { z-index: 3; position: relative; } /* last in the stack: scrolls normally */
+
+
+/* ==========================================================================
+   01 · HERO (1933:4984)
+   ========================================================================== */
+
+.hero {
+  height: 100vh;
+  background: var(--dark-forest);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* Figma places the photo at 1474 × 1820 from y = −423 in the 900px frame:
+   the visible window sits at ~46% of the picture's height. */
+.hero__photo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 50% 46%;
+}
+
+.hero__veil {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 71.1vh; /* 640 / 900 */
+  background: linear-gradient(to bottom, rgba(251, 247, 240, 0.55), rgba(251, 247, 240, 0));
+  pointer-events: none;
+}
+
+.nav {
+  position: relative; z-index: 1;
+  width: 100%;
+  margin-top: 4.67vh; /* 42 / 900 */
+  height: calc(64px * var(--s));
+  display: flex; align-items: center; justify-content: center;
+}
+.nav__logo {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: calc(22px * var(--s)); line-height: normal;
+  color: var(--ink);
+}
+
+.hero__content {
+  position: relative; z-index: 1;
+  margin-top: max(calc(24px * var(--s)), calc(16.9vh - 4.67vh - 64px * var(--s))); /* content top at 152 / 900 */
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+
+.hero__title {
+  display: flex; flex-direction: column; align-items: center;
+  gap: calc(20px * var(--s));
+  font-family: var(--font-heading); font-weight: 300;
+  font-size: calc(100px * var(--s)); line-height: 0.92;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.hero__line--ink { color: var(--ink); }
+.hero__line--muted { color: var(--muted); }
+
+.hero__lead {
+  width: calc(596px * var(--s));
+  margin-top: calc(40px * var(--s));
+  color: var(--ink);
+}
+.hero__content .btn { margin-top: calc(40px * var(--s)); }
+
+
+/* ==========================================================================
+   02 + 03 · THOUGHT CHIPS SCENE (1933:5005, 1933:5156, 1933:5008)
+   ========================================================================== */
+
+.scene { background: var(--cream); }
+
+.scene__stage {
+  position: sticky; top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.scene__header {
+  position: absolute; left: 50%; top: 10.8vh; /* 90 / 834 */
+  width: calc(775px * var(--s));
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: calc(24px * var(--s));
+  text-align: center;
+  z-index: 2;
+  will-change: opacity, transform;
+}
+.scene__eyebrow { color: var(--muted); }
+.scene__title { color: var(--ink); }
+.scene__lead { width: calc(760px * var(--s)); color: var(--ink); }
+
+.chips { position: absolute; inset: 0; z-index: 1; }
+
+/* Chip — Figma "Chip — …" frames */
+.chip {
+  position: absolute; left: 0; top: 0;
+  padding: calc(11px * var(--s)) calc(18px * var(--s));
+  background: var(--cream);
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  font-size: calc(16px * var(--s)); line-height: normal;
+  color: var(--ink);
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.scene__quote {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(850px * var(--s)); /* Figma box is 803; the browser needs 850 for the same line breaks */
+  transform: translate(-50%, -50%);
+  text-align: center; color: var(--ink);
+  opacity: 0;
+  z-index: 3;
+  will-change: opacity, transform;
+}
+
+
+/* ==========================================================================
+   04 · LISTEN MODULE (1933:5010)
+   ========================================================================== */
+
+.listen {
+  background: var(--dark-forest);
+  color: var(--cream);
+  display: flex; align-items: center;
+}
+
+.listen__inner {
+  width: var(--content-w);
+  margin: 0 auto;
+  padding: calc(110px * var(--s)) 0 calc(74px * var(--s));
+  display: flex; flex-direction: column;
+}
+
+.listen__head { display: flex; flex-direction: column; gap: calc(68px * var(--s)); }
+.listen__title {
+  display: flex; flex-direction: column; gap: calc(20px * var(--s));
+  width: calc(720px * var(--s));
+}
+.listen__title .h2 { width: calc(598px * var(--s)); }
+.listen__note { align-self: flex-end; text-align: right; }
+
+.sound-cards {
+  margin-top: calc(55px * var(--s));
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: calc(20px * var(--s));
+}
+
+.sound-card {
+  position: relative;
+  height: calc(440px * var(--s));
+  border-radius: calc(10px * var(--s));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sound-card__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; max-width: none;
+  object-fit: cover;
+  filter: brightness(0.94) saturate(0.96);
+  transition: filter 500ms ease, transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Figma: gradient rgba(38,52,47,0) → rgba(38,52,47,0.85) over the whole card.
+   On hover / while playing it lifts away and the picture brightens. */
+.sound-card__shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(38, 52, 47, 0), rgba(38, 52, 47, 0.85));
+  transition: opacity 500ms ease;
+}
+/* A low, faint scrim stays under the text so it still reads on a bright picture */
+.sound-card::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+  background: linear-gradient(to bottom, rgba(38, 52, 47, 0), rgba(38, 52, 47, 0.5));
+  pointer-events: none; z-index: 0;
+}
+
+.sound-card:hover .sound-card__shade,
+.sound-card.is-playing .sound-card__shade { opacity: 0; }
+.sound-card:hover .sound-card__img,
+.sound-card.is-playing .sound-card__img { filter: brightness(1.08) saturate(1.06); transform: scale(1.03); }
+
+/* Sound/Play button (1861:1122): 56px cream circle, Play / Pause icon */
+.sound-card__play {
+  position: absolute; z-index: 2;
+  top: calc(16px * var(--s)); right: calc(16px * var(--s));
+  width: calc(56px * var(--s)); height: calc(56px * var(--s));
+  padding: 0; border: 0; border-radius: 999px;
+  background: var(--cream) url("../assets/icons/play.svg") center / calc(20px * var(--s)) no-repeat;
+  cursor: pointer;
+  transition: transform var(--t-transform), box-shadow var(--t-transform);
+}
+.sound-card__play:hover { transform: scale(1.06); }
+.sound-card__play:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.sound-card.is-playing .sound-card__play { background-image: url("../assets/icons/pause.svg"); }
+
+.sound-card__text {
+  position: absolute; z-index: 2;
+  left: calc(16px * var(--s)); right: calc(16px * var(--s)); bottom: calc(24px * var(--s));
+  display: flex; flex-direction: column; gap: calc(6px * var(--s));
+  text-shadow: 0 1px 12px rgba(20, 28, 25, 0.25);
+}
+.sound-card__name { color: var(--cream); }
+.sound-card__desc { color: var(--moss); }
+
+/* Progress (shown while playing) */
+.sound-card__progress {
+  display: block; height: 3px; margin-top: calc(6px * var(--s));
+  background: rgba(255, 253, 248, 0.28); border-radius: 3px; overflow: hidden;
+  opacity: 0; transition: opacity 300ms ease;
+}
+.sound-card__progress > span {
+  display: block; height: 100%; width: 0;
+  background: var(--cream); border-radius: inherit;
+}
+.sound-card.is-playing .sound-card__progress,
+.sound-card.has-progress .sound-card__progress { opacity: 1; }
+
+/* Guide pill (1933:5044) */
+.guide-pill {
+  align-self: center;
+  margin-top: calc(72px * var(--s));
+  display: inline-flex; align-items: center; gap: calc(12px * var(--s));
+  padding: calc(10px * var(--s)) calc(18px * var(--s)) calc(10px * var(--s)) calc(10px * var(--s));
+  border: 1px solid rgba(223, 232, 220, 0.35);
+  border-radius: 999px;
+  color: var(--cream);
+  transition: border-color var(--t-color), background-color var(--t-color);
+}
+.guide-pill__thumb { width: calc(28px * var(--s)); height: calc(28px * var(--s)); border-radius: 50%; }
+.guide-pill__arrow { width: calc(16px * var(--s)); height: calc(16px * var(--s)); transition: transform var(--t-transform); }
+.guide-pill:hover { border-color: rgba(223, 232, 220, 0.7); background: rgba(255, 253, 248, 0.05); }
+.guide-pill:hover .guide-pill__arrow { transform: translateX(3px); }
+.guide-pill:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
