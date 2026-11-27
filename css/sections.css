@@ -1,10 +1,10 @@
 /* ==========================================================================
-   STACK — full-screen panels that slide over each other.
+   STACK — full-screen panels.
 
-   .panel      sticks at the top; the next panel scrolls up over it.
+   Hero → chips scene: plain scroll, the hero simply scrolls away.
    .panel-pin  is taller than the screen (the scroll length of its scene).
                It sticks once its bottom meets the screen bottom
-               (top = 100vh - height), so the panel after it slides over it.
+               (top = 100vh - height), so the listen panel slides over it.
                Inside, .scene__stage sticks at the top for the whole scene.
    ========================================================================== */
 
@@ -22,11 +22,10 @@
   height: var(--pin-h);
 }
 
-/* Soft edge where a panel lies over the previous one */
-.scene,
+/* Soft edge where the listen panel lies over the scene */
 .listen { box-shadow: 0 -24px 60px rgba(20, 28, 25, 0.16); }
 
-.hero   { z-index: 1; }
+.hero   { z-index: 1; position: relative; } /* scrolls away normally, nothing slides over it */
 .scene  { z-index: 2; }
 .listen { z-index: 3; position: relative; } /* last in the stack: scrolls normally */
 
@@ -134,7 +133,6 @@
   color: var(--ink);
   white-space: nowrap;
   user-select: none;
-  will-change: transform, opacity;
 }
 
 .scene__quote {

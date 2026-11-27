@@ -1,13 +1,9 @@
 /* ==========================================================================
    Thought chips scene (Figma 1933:5156 → 1933:5008)
 
-   1. Chips lie at the bottom of the panel exactly as in Figma.
-   2. The cursor sweeps them aside: chips inside its reach get pushed away
-      (plus a share of the cursor's own speed), spin a little, nudge the chips
-      they run into. They are heavy: they barely lift, and a weak spring
-      slowly drags each one back to its place in the pile.
-   3. While the scene is pinned, the chips stay at the bottom; scrolling
-      fades the header up and the quote in above the pile.
+   Chips lie still at the bottom of the panel exactly as in Figma (no animation).
+   While the scene is pinned, scrolling fades the header up and the quote in
+   above the pile.
    ========================================================================== */
 (function () {
   const scene = document.querySelector("[data-scene]");
@@ -129,24 +125,6 @@
     ["what did he mean", 724.74, 553.21, 176.497, 77.547, -11.27, 1],
   ];
 
-  // ---- physics tuning ----
-  // Chips are heavy: a soft push, lots of friction, and a weak spring that
-  // slowly pulls each one back to its place in the pile.
-  const REACH = 100;       // px at s = 1: how far from the cursor a chip feels it
-  const PUSH = 1.5;        // push strength
-  const DRAG = 0.06;       // share of cursor velocity handed to the chip
-  const LIFT = 0.35;       // vertical share of the push: chips slide sideways, barely rise
-  const MAX_RISE = 40;     // px at s = 1: a chip never lifts higher than this off its place
-  const MAX_SHIFT = 120;   // px at s = 1: soft limit on how far a chip can be moved away
-  const FRICTION = 0.9;    // per frame (60 fps)
-  const SPRING = 0.007;    // pull back home
-  const SPIN_FRICTION = 0.88;
-  const SPIN_SPRING = 0.012;
-  const BUMP = 0.2;        // share of velocity passed to a chip that gets bumped
-
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
@@ -154,165 +132,48 @@
     const el = document.createElement("span");
     el.className = "chip";
     el.textContent = text;
+    el.style.opacity = op;
     layer.appendChild(el);
-    return {
-      el, rot, op,
-      fx: l + w / 2, fy: t + h / 2,   // centre in the Figma frame
-      hx: 0, hy: 0, w: 0, h: 0,       // home centre on screen + size
-      ox: 0, oy: 0, vx: 0, vy: 0,     // displacement from home + velocity
-      a: 0, va: 0,                    // extra rotation + spin
-      hit: 0,                         // frames left in which this chip can bump others
-    };
+    return { el, rot, fx: l + w / 2, fy: t + h / 2 }; // centre in the Figma frame
   });
 
-  let W = 0, H = 0, S = 1;
+  // Static pile: spread across the full width, anchored to the bottom edge.
   function layout() {
-    W = stage.clientWidth; H = stage.clientHeight;
-    S = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 1;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const S = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 1;
     chips.forEach((c) => {
-      c.w = c.el.offsetWidth; c.h = c.el.offsetHeight;
-      c.hx = (c.fx / FRAME_W) * W;               // spread across the full width
-      c.hy = H - (FRAME_H - c.fy) * S;           // anchored to the bottom edge
+      const w = c.el.offsetWidth, h = c.el.offsetHeight;
+      const x = (c.fx / FRAME_W) * W, y = H - (FRAME_H - c.fy) * S;
+      c.el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0) rotate(${c.rot}deg)`;
     });
-    dirty = true;
   }
 
-  // ---- pointer ----
-  const mouse = { x: 0, y: 0, vx: 0, vy: 0, inside: false, lastT: 0 };
-  if (finePointer && !reduceMotion) {
-    stage.addEventListener("pointermove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      if (mouse.inside) { mouse.vx = x - mouse.x; mouse.vy = y - mouse.y; }
-      mouse.x = x; mouse.y = y; mouse.inside = true; mouse.lastT = performance.now();
-      wake();
-    });
-    stage.addEventListener("pointerleave", () => { mouse.inside = false; mouse.vx = mouse.vy = 0; });
-  }
-
-  // ---- scroll progress through the pinned scene ----
-  let progress = 0;
+  // ---- scroll through the pinned scene: header fades up, quote fades in ----
   function readProgress() {
     const r = scene.getBoundingClientRect();
     const travel = r.height - innerHeight;
     return travel > 0 ? clamp(-r.top / travel, 0, 1) : 0;
   }
 
-  // ---- simulation ----
-  function step() {
-    let moving = false;
-    const reach = REACH * S;
-    const interactive = mouse.inside && progress < 0.08;
-    // cursor speed decays if the mouse stops
-    if (performance.now() - mouse.lastT > 40) { mouse.vx *= 0.6; mouse.vy *= 0.6; }
+  let progress = -1, ticking = false;
+  function update() {
+    ticking = false;
+    const p = readProgress();
+    if (p === progress) return;
+    progress = p;
 
-    for (const c of chips) {
-      if (interactive) {
-        const cx = c.hx + c.ox, cy = c.hy + c.oy;
-        const dx = cx - mouse.x, dy = cy - mouse.y;
-        // distance from the cursor to the chip's box
-        const ex = Math.max(0, Math.abs(dx) - c.w / 2), ey = Math.max(0, Math.abs(dy) - c.h / 2);
-        const d = Math.hypot(ex, ey);
-        if (d < reach) {
-          const k = 1 - d / reach;
-          const len = Math.hypot(dx, dy) || 1;
-          const f = PUSH * k * k;
-          c.vx += (dx / len) * f + mouse.vx * DRAG * k;
-          c.vy += ((dy / len) * f + mouse.vy * DRAG * k) * LIFT;
-          c.va += ((dx * mouse.vy - dy * mouse.vx) / (len * 70)) * k;
-          c.hit = 18;
-        }
-      }
-    }
-
-    // chips the cursor just pushed bump the ones they run into (short chain only,
-    // so chips sliding back home don't keep jostling the pile)
-    for (const a of chips) {
-      if (a.hit <= 0) continue;
-      a.hit--;
-      const sp = Math.abs(a.vx) + Math.abs(a.vy);
-      if (sp < 0.6) continue;
-      const ax = a.hx + a.ox, ay = a.hy + a.oy;
-      for (const b of chips) {
-        if (b === a) continue;
-        const dx = (b.hx + b.ox) - ax, dy = (b.hy + b.oy) - ay;
-        if (Math.abs(dx) < (a.w + b.w) * 0.4 && Math.abs(dy) < (a.h + b.h) * 0.4) {
-          // only push b if a is heading towards it
-          if (dx * a.vx + dy * a.vy <= 0) continue;
-          b.vx += a.vx * BUMP; b.vy += a.vy * BUMP;
-          b.va += (Math.sign(dx) || 1) * sp * 0.02;
-          b.hit = Math.max(b.hit, a.hit - 8);
-          a.vx *= 0.94; a.vy *= 0.94;
-        }
-      }
-    }
-
-    for (const c of chips) {
-      // heavy pull back into the pile
-      c.vx -= c.ox * SPRING; c.vy -= c.oy * SPRING; c.va -= c.a * SPIN_SPRING;
-      c.ox += c.vx; c.oy += c.vy; c.a += c.va;
-      c.vx *= FRICTION; c.vy *= FRICTION; c.va *= SPIN_FRICTION;
-      // soft limit: past MAX_SHIFT the chip feels a strong pull back
-      const dist = Math.hypot(c.ox, c.oy), lim = MAX_SHIFT * S;
-      if (dist > lim) {
-        const k = (dist - lim) / dist;
-        c.ox -= c.ox * k * 0.6; c.oy -= c.oy * k * 0.6;
-        c.vx *= 0.7; c.vy *= 0.7;
-      }
-      // they stay low: no chip rises far above its place
-      if (c.oy < -MAX_RISE * S) { c.oy = -MAX_RISE * S; if (c.vy < 0) c.vy = 0; }
-      // floor: chips lie on the bottom edge
-      const bottom = Math.max(H - c.h * 0.35, c.hy);
-      if (c.hy + c.oy > bottom) { c.oy = bottom - c.hy; c.vy *= -0.35; }
-      // side walls keep them on the panel
-      const left = Math.min(-c.w * 0.3, c.hx), right = Math.max(W + c.w * 0.3, c.hx);
-      if (c.hx + c.ox < left) { c.ox = left - c.hx; c.vx *= -0.4; }
-      if (c.hx + c.ox > right) { c.ox = right - c.hx; c.vx *= -0.4; }
-      if (Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.va) > 0.02 ||
-          Math.abs(c.ox) + Math.abs(c.oy) + Math.abs(c.a) > 0.3) moving = true;
-      else { c.vx = c.vy = c.va = 0; c.ox = c.oy = c.a = 0; }
-    }
-    return moving;
-  }
-
-  function render() {
-    // Chips always stay in their pile at the bottom.
-    // Scroll: 0.08 → 0.38 header fades up; 0.4 → 0.7 quote fades in above the pile.
-    for (const c of chips) {
-      const x = c.hx + c.ox, y = c.hy + c.oy, r = c.rot + c.a, o = c.op;
-      c.el.style.transform = `translate3d(${x - c.w / 2}px, ${y - c.h / 2}px, 0) rotate(${r}deg)`;
-      c.el.style.opacity = o;
-    }
-
-    const hk = smooth(0.08, 0.38, progress);
+    const hk = smooth(0.08, 0.38, p);
     header.style.opacity = 1 - hk;
     header.style.transform = `translateX(-50%) translateY(${-40 * hk}px)`;
 
-    const qk = smooth(0.4, 0.7, progress);
+    const qk = smooth(0.4, 0.7, p);
     quote.style.opacity = qk;
     quote.style.transform = `translate(-50%, calc(-50% + ${(1 - qk) * 28}px))`;
   }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
-  // ---- loop: runs while the scene is on screen ----
-  let running = false, visible = false, dirty = true, simActive = false;
-  function frame() {
-    if (!visible) { running = false; return; }
-    const p = readProgress();
-    if (p !== progress) { progress = p; dirty = true; }
-    if (simActive) { simActive = step(); dirty = true; }
-    if (mouse.inside && progress < 0.08) simActive = true;
-    if (dirty) { render(); dirty = false; }
-    requestAnimationFrame(frame);
-  }
-  function start() { if (!running) { running = true; requestAnimationFrame(frame); } }
-  function wake() { simActive = true; start(); }
-
-  new IntersectionObserver((entries) => {
-    visible = entries[0].isIntersecting;
-    if (visible) start();
-  }).observe(scene);
-
-  addEventListener("resize", () => { layout(); render(); });
-  layout(); render();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); render(); });
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", () => { layout(); progress = -1; update(); });
+  layout(); update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
 })();
