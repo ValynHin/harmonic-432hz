@@ -1,4 +1,5 @@
-/* Sound cards: one sample plays at a time; Play ↔ Pause icon, progress bar. */
+/* Sound cards: one sample plays at a time (also across the hero player, via the
+   "sound:play" event); Play ↔ Pause icon, progress bar. */
 (function () {
   const cards = [...document.querySelectorAll(".sound-card[data-sound]")];
   let current = null; // { card, audio }
@@ -18,6 +19,11 @@
     entry.btn.setAttribute("aria-label", entry.btn.getAttribute("aria-label").replace("Pause", "Play"));
     fadeTo(entry.audio, 0, 400, () => entry.audio.pause());
   }
+
+  // the hero player started: stop the card that is playing
+  addEventListener("sound:play", (e) => {
+    if (current && e.detail !== current.audio && !current.audio.paused) { stop(current); current = null; }
+  });
 
   cards.forEach((card) => {
     const btn = card.querySelector("[data-play]");
@@ -40,6 +46,7 @@
     btn.addEventListener("click", () => {
       if (current === entry && !audio.paused) { stop(entry); current = null; return; }
       if (current) stop(current);
+      dispatchEvent(new CustomEvent("sound:play", { detail: audio })); // pauses the hero player
       current = entry;
       card.classList.add("is-playing", "has-progress");
       btn.setAttribute("aria-label", btn.getAttribute("aria-label").replace("Play", "Pause"));

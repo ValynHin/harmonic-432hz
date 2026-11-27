@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=20261127163601">
-<link rel="stylesheet" href="css/base.css?v=20261127163601">
-<link rel="stylesheet" href="css/sections.css?v=20261127163601">
+<link rel="stylesheet" href="css/tokens.css?v=20261127164911">
+<link rel="stylesheet" href="css/base.css?v=20261127164911">
+<link rel="stylesheet" href="css/sections.css?v=20261127164911">
 </head>
 <body>
 
 <!-- Figma: Yoga-16.07 › 432 Hz Collection — Landing (Desktop), node 1933:4983.
-     The first four modules are full-screen panels. Each next panel slides up
-     over the previous one (position: sticky stack, see sections.css). -->
+     The first four modules are full-screen panels (see sections.css).
+     Hero header: Figma 1975:14682. -->
 <main class="stack">
 
   <!-- =================================================================
@@ -36,8 +36,25 @@
         <span class="hero__line hero__line--ink">Your day has stopped.</span>
         <span class="hero__line hero__line--muted">Why hasn’t your mind?</span>
       </h1>
-      <p class="body hero__lead">You finally have a moment to yourself, but your thoughts are still going. Even when you want to rest, finding a way to switch off can feel like one more thing to figure out.</p>
+      <p class="body hero__lead">Original sound experiences for people who find it hard to switch off.</p>
       <a class="btn btn--primary" href="#listen">Get the 432 Hz Collection</a>
+    </div>
+
+    <!-- Audio player (Figma 1982:15411): 1-minute preview. Bars are built in js/hero-player.js. -->
+    <div class="hero-player" data-hero-player data-src="assets/audio/three-minute-reset-preview.mp3">
+      <button class="hero-player__btn" type="button" aria-label="Play preview of The Three-Minute Reset" data-hero-play></button>
+      <div class="hero-player__track">
+        <div class="hero-player__title">
+          <p class="hero-player__name">The Three-Minute Reset</p>
+          <p class="hero-player__sub">Listen to a 1-minute preview</p>
+        </div>
+        <div class="hero-player__wave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" data-hero-wave>
+          <div class="hero-player__bars" data-bars></div>
+          <div class="hero-player__bars hero-player__bars--done" data-bars-done></div>
+          <span class="hero-player__head" data-head></span>
+        </div>
+        <div class="hero-player__time"><span data-time-now>0:00</span><span data-time-total>1:00</span></div>
+      </div>
     </div>
   </section>
 
@@ -137,8 +154,9 @@
 
 </main>
 
-<script src="js/parallax.js?v=20261127163601"></script>
-<script src="js/chips.js?v=20261127163601"></script>
-<script src="js/player.js?v=20261127163601"></script>
+<script src="js/parallax.js?v=20261127164911"></script>
+<script src="js/chips.js?v=20261127164911"></script>
+<script src="js/player.js?v=20261127164911"></script>
+<script src="js/hero-player.js?v=20261127164911"></script>
 </body>
 </html>

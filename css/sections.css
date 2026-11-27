@@ -262,3 +262,80 @@
 .guide-pill:hover { border-color: rgba(223, 232, 220, 0.7); background: rgba(255, 253, 248, 0.05); }
 .guide-pill:hover .guide-pill__arrow { transform: translateX(3px); }
 .guide-pill:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+
+/* ==========================================================================
+   HERO AUDIO PLAYER (Figma 1982:15411)
+   Figma sizes are the component scaled ×1.264, kept as is.
+   ========================================================================== */
+
+.hero-player {
+  position: absolute; z-index: 2;
+  left: 50%; top: 71.1vh; /* 640 / 900 */
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: calc(22.124px * var(--s));
+  padding: calc(25.285px * var(--s)) calc(31.606px * var(--s)) calc(25.285px * var(--s)) calc(25.285px * var(--s));
+  background: var(--dark-forest);
+  border-radius: calc(22.124px * var(--s));
+  box-shadow: 0 calc(18.963px * var(--s)) calc(47.408px * var(--s)) rgba(13, 20, 18, 0.35);
+  backdrop-filter: blur(6.3px);
+}
+
+.hero-player__btn {
+  flex: none;
+  width: calc(56.89px * var(--s)); height: calc(56.89px * var(--s));
+  padding: 0; border: 0; border-radius: 999px;
+  background: var(--moss) url("../assets/icons/play-small.svg") no-repeat;
+  /* icon 15.17 × 16.43 at 22.44 / 20.23 inside the 56.89 circle */
+  background-size: calc(15.171px * var(--s)) calc(16.435px * var(--s));
+  background-position: calc(22.44px * var(--s)) calc(20.23px * var(--s));
+  cursor: pointer;
+  transition: transform var(--t-transform), background-color var(--t-color);
+}
+.hero-player__btn:hover { transform: scale(1.05); background-color: var(--cream); }
+.hero-player__btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; }
+.hero-player.is-playing .hero-player__btn {
+  background-image: url("../assets/icons/pause.svg");
+  background-size: calc(20px * var(--s)); background-position: center;
+}
+
+.hero-player__track { display: flex; flex-direction: column; gap: calc(11.062px * var(--s)); }
+
+.hero-player__title { display: flex; flex-direction: column; gap: calc(3.161px * var(--s)); line-height: normal; white-space: nowrap; }
+.hero-player__name { font-family: var(--font-heading); font-weight: 400; font-size: calc(18.963px * var(--s)); color: var(--cream); }
+.hero-player__sub { font-size: calc(11.062px * var(--s)); color: var(--moss); opacity: 0.6; }
+
+.hero-player__wave {
+  position: relative;
+  width: calc(425.096px * var(--s)); height: calc(37.927px * var(--s));
+  cursor: pointer;
+  outline: none;
+}
+.hero-player__wave:focus-visible { box-shadow: 0 0 0 2px rgba(223, 232, 220, 0.5); border-radius: 2px; }
+
+.hero-player__bars { position: absolute; inset: 0; overflow: hidden; }
+.hero-player__bars span {
+  position: absolute; top: 50%;
+  width: calc(1.58px * var(--s));
+  border-radius: calc(0.79px * var(--s));
+  background: var(--moss);
+  opacity: 0.3;
+  transform: translateY(-50%);
+}
+/* played part: same bars at full strength, clipped to the progress */
+.hero-player__bars--done { clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0); }
+.hero-player__bars--done span { opacity: 1; }
+
+.hero-player__head {
+  position: absolute; left: var(--p, 0%); top: calc(-4.74px * var(--s));
+  width: calc(1.58px * var(--s)); height: calc(47.408px * var(--s));
+  border-radius: calc(0.79px * var(--s));
+  background: var(--cream);
+}
+
+.hero-player__time {
+  display: flex; justify-content: space-between;
+  font-size: calc(10.272px * var(--s)); line-height: normal;
+  color: var(--moss);
+}
+.hero-player__time span { opacity: 0.6; }
