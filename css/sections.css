@@ -22,9 +22,6 @@
   height: var(--pin-h);
 }
 
-/* Soft edge where the listen panel lies over the scene */
-.listen { box-shadow: 0 -24px 60px rgba(20, 28, 25, 0.16); }
-
 .hero   { z-index: 1; position: relative; } /* scrolls away normally, nothing slides over it */
 .scene  { z-index: 2; }
 .listen { z-index: 3; position: relative; } /* last in the stack: scrolls normally */
@@ -46,6 +43,7 @@
   position: absolute; inset: 0;
   width: 100%; height: 100%; max-width: none;
   object-fit: cover; object-position: 50% 46%;
+  will-change: transform; /* scroll parallax, js/parallax.js */
 }
 
 .hero__veil {

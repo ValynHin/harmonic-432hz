@@ -1,9 +1,10 @@
 /* ==========================================================================
    Thought chips scene (Figma 1933:5156 → 1933:5008)
 
-   Chips lie still at the bottom of the panel exactly as in Figma (no animation).
-   While the scene is pinned, scrolling fades the header up and the quote in
-   above the pile.
+   Chips lie at the bottom of the panel exactly as in Figma. Under the cursor
+   they part very slightly sideways (damped springs, mass by size) and settle
+   back. While the scene is pinned, scrolling fades the header up and the
+   quote in above the pile.
    ========================================================================== */
 (function () {
   const scene = document.querySelector("[data-scene]");
@@ -134,18 +135,97 @@
     el.textContent = text;
     el.style.opacity = op;
     layer.appendChild(el);
-    return { el, rot, fx: l + w / 2, fy: t + h / 2 }; // centre in the Figma frame
+    return {
+      el, rot,
+      fx: l + w / 2, fy: t + h / 2,   // centre in the Figma frame
+      hx: 0, hy: 0, w: 0, h: 0, m: 1, // home centre on screen, size, mass
+      x: 0, y: 0, vx: 0, vy: 0,       // offset from home + velocity (px, px/frame)
+      a: 0, va: 0,                    // extra tilt (deg) + angular velocity
+    };
   });
 
-  // Static pile: spread across the full width, anchored to the bottom edge.
+  let W = 0, H = 0, S = 1;
   function layout() {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    const S = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 1;
+    W = stage.clientWidth; H = stage.clientHeight;
+    S = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 1;
     chips.forEach((c) => {
-      const w = c.el.offsetWidth, h = c.el.offsetHeight;
-      const x = (c.fx / FRAME_W) * W, y = H - (FRAME_H - c.fy) * S;
-      c.el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0) rotate(${c.rot}deg)`;
+      c.w = c.el.offsetWidth; c.h = c.el.offsetHeight;
+      c.hx = (c.fx / FRAME_W) * W;      // spread across the full width
+      c.hy = H - (FRAME_H - c.fy) * S;  // anchored to the bottom edge
+      c.m = (c.w * c.h) / (130 * 46 * S * S); // bigger chip = heavier (1 ≈ an average chip)
+      draw(c);
     });
+  }
+
+  function draw(c) {
+    c.el.style.transform =
+      `translate3d(${c.hx + c.x - c.w / 2}px, ${c.hy + c.y - c.h / 2}px, 0) rotate(${c.rot + c.a}deg)`;
+  }
+
+  /* ---- Subtle physics: the cursor gently parts the chips ----
+     Each chip is a damped spring tied to its place in the pile. Near the cursor
+     it feels a soft push away (mostly sideways). Acceleration = force / mass,
+     so long chips move less than short ones; the spring brings each one back
+     with a small, natural settle. Only a few pixels of travel. */
+  const REACH = 80;       // px at s = 1: the cursor's area of influence around a chip
+  const PUSH = 0.22;      // peak force
+  const SIDEWAYS = 0.35;  // vertical share of the push: chips part sideways
+  const STIFF = 0.03;     // spring back to home
+  const DAMP = 0.16;      // velocity lost per frame (air / friction)
+  const MAX = 14;         // px at s = 1: hard limit on travel
+  const TILT = 0.12;      // deg of tilt per px of sideways travel
+
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mouse = { x: 0, y: 0, inside: false };
+  let running = false, last = 0;
+
+  function tick(now) {
+    const dt = Math.min((now - last) / 16.667, 2); // frames elapsed (60 fps = 1)
+    last = now;
+    const reach = REACH * S, max = MAX * S;
+    const friction = Math.pow(1 - DAMP, dt);
+    let awake = mouse.inside;
+
+    for (const c of chips) {
+      let fx = 0, fy = 0;
+      if (mouse.inside) {
+        const dx = c.hx + c.x - mouse.x, dy = c.hy + c.y - mouse.y;
+        // distance from the cursor to the chip's edge, not its centre
+        const ex = Math.max(0, Math.abs(dx) - c.w / 2), ey = Math.max(0, Math.abs(dy) - c.h / 2);
+        const d = Math.hypot(ex, ey);
+        if (d < reach) {
+          const k = 1 - d / reach, f = PUSH * k * k;
+          const len = Math.hypot(dx, dy) || 1;
+          fx = (dx / len) * f;
+          fy = (dy / len) * f * SIDEWAYS;
+        }
+      }
+      // F = push − spring·x ; a = F / m ; semi-implicit Euler
+      c.vx = (c.vx + ((fx - STIFF * c.x) / c.m) * dt) * friction;
+      c.vy = (c.vy + ((fy - STIFF * c.y) / c.m) * dt) * friction;
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      const dist = Math.hypot(c.x, c.y);
+      if (dist > max) { c.x *= max / dist; c.y *= max / dist; c.vx *= 0.5; c.vy *= 0.5; }
+      // tilt follows sideways travel a little, like a chip sliding on a surface
+      c.a += (c.x * TILT - c.a) * 0.15 * dt;
+
+      if (Math.abs(c.x) + Math.abs(c.y) > 0.05 || Math.abs(c.vx) + Math.abs(c.vy) > 0.01) awake = true;
+      else { c.x = c.y = c.vx = c.vy = 0; c.a = 0; }
+      draw(c);
+    }
+
+    if (awake) requestAnimationFrame(tick); else running = false;
+  }
+  function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+
+  if (finePointer && !reduceMotion) {
+    stage.addEventListener("pointermove", (e) => {
+      const r = stage.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.inside = true;
+      wake();
+    });
+    stage.addEventListener("pointerleave", () => { mouse.inside = false; });
   }
 
   // ---- scroll through the pinned scene: header fades up, quote fades in ----
