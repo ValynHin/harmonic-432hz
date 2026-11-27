@@ -4,9 +4,10 @@
    1. Chips lie at the bottom of the panel exactly as in Figma.
    2. The cursor sweeps them aside: chips inside its reach get pushed away
       (plus a share of the cursor's own speed), spin a little, nudge the chips
-      they run into and slow down with friction. They stay where they stop.
-   3. While the scene is pinned, scrolling scatters the chips outward and
-      fades them, the header fades up and the quote fades in at the centre.
+      they run into. They are heavy: they barely lift, and a weak spring
+      slowly drags each one back to its place in the pile.
+   3. While the scene is pinned, the chips stay at the bottom; scrolling
+      fades the header up and the quote in above the pile.
    ========================================================================== */
 (function () {
   const scene = document.querySelector("[data-scene]");
@@ -129,22 +130,25 @@
   ];
 
   // ---- physics tuning ----
-  const REACH = 110;       // px at s = 1: how far from the cursor a chip feels it
-  const PUSH = 3.4;        // push strength
-  const DRAG = 0.16;       // share of cursor velocity handed to the chip
-  const FRICTION = 0.88;   // per frame (60 fps)
-  const SPIN_FRICTION = 0.86;
-  const BUMP = 0.32;       // share of velocity passed to a chip that gets bumped
+  // Chips are heavy: a soft push, lots of friction, and a weak spring that
+  // slowly pulls each one back to its place in the pile.
+  const REACH = 100;       // px at s = 1: how far from the cursor a chip feels it
+  const PUSH = 1.5;        // push strength
+  const DRAG = 0.06;       // share of cursor velocity handed to the chip
+  const LIFT = 0.35;       // vertical share of the push: chips slide sideways, barely rise
+  const MAX_RISE = 40;     // px at s = 1: a chip never lifts higher than this off its place
+  const MAX_SHIFT = 120;   // px at s = 1: soft limit on how far a chip can be moved away
+  const FRICTION = 0.9;    // per frame (60 fps)
+  const SPRING = 0.007;    // pull back home
+  const SPIN_FRICTION = 0.88;
+  const SPIN_SPRING = 0.012;
+  const BUMP = 0.2;        // share of velocity passed to a chip that gets bumped
 
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-
-  // Seeded random so the scatter looks the same every visit
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
   const chips = DATA.map(([text, l, t, w, h, rot, op]) => {
     const el = document.createElement("span");
@@ -157,7 +161,7 @@
       hx: 0, hy: 0, w: 0, h: 0,       // home centre on screen + size
       ox: 0, oy: 0, vx: 0, vy: 0,     // displacement from home + velocity
       a: 0, va: 0,                    // extra rotation + spin
-      fly: 0.75 + rnd() * 0.6, flySpin: (rnd() - 0.5) * 140, flyLift: rnd(),
+      hit: 0,                         // frames left in which this chip can bump others
     };
   });
 
@@ -214,14 +218,18 @@
           const len = Math.hypot(dx, dy) || 1;
           const f = PUSH * k * k;
           c.vx += (dx / len) * f + mouse.vx * DRAG * k;
-          c.vy += (dy / len) * f + mouse.vy * DRAG * k;
-          c.va += ((dx * mouse.vy - dy * mouse.vx) / (len * 40)) * k;
+          c.vy += ((dy / len) * f + mouse.vy * DRAG * k) * LIFT;
+          c.va += ((dx * mouse.vy - dy * mouse.vx) / (len * 70)) * k;
+          c.hit = 18;
         }
       }
     }
 
-    // moving chips bump the ones they run into
+    // chips the cursor just pushed bump the ones they run into (short chain only,
+    // so chips sliding back home don't keep jostling the pile)
     for (const a of chips) {
+      if (a.hit <= 0) continue;
+      a.hit--;
       const sp = Math.abs(a.vx) + Math.abs(a.vy);
       if (sp < 0.6) continue;
       const ax = a.hx + a.ox, ay = a.hy + a.oy;
@@ -233,14 +241,26 @@
           if (dx * a.vx + dy * a.vy <= 0) continue;
           b.vx += a.vx * BUMP; b.vy += a.vy * BUMP;
           b.va += (Math.sign(dx) || 1) * sp * 0.02;
+          b.hit = Math.max(b.hit, a.hit - 8);
           a.vx *= 0.94; a.vy *= 0.94;
         }
       }
     }
 
     for (const c of chips) {
+      // heavy pull back into the pile
+      c.vx -= c.ox * SPRING; c.vy -= c.oy * SPRING; c.va -= c.a * SPIN_SPRING;
       c.ox += c.vx; c.oy += c.vy; c.a += c.va;
       c.vx *= FRICTION; c.vy *= FRICTION; c.va *= SPIN_FRICTION;
+      // soft limit: past MAX_SHIFT the chip feels a strong pull back
+      const dist = Math.hypot(c.ox, c.oy), lim = MAX_SHIFT * S;
+      if (dist > lim) {
+        const k = (dist - lim) / dist;
+        c.ox -= c.ox * k * 0.6; c.oy -= c.oy * k * 0.6;
+        c.vx *= 0.7; c.vy *= 0.7;
+      }
+      // they stay low: no chip rises far above its place
+      if (c.oy < -MAX_RISE * S) { c.oy = -MAX_RISE * S; if (c.vy < 0) c.vy = 0; }
       // floor: chips lie on the bottom edge
       const bottom = Math.max(H - c.h * 0.35, c.hy);
       if (c.hy + c.oy > bottom) { c.oy = bottom - c.hy; c.vy *= -0.35; }
@@ -248,28 +268,18 @@
       const left = Math.min(-c.w * 0.3, c.hx), right = Math.max(W + c.w * 0.3, c.hx);
       if (c.hx + c.ox < left) { c.ox = left - c.hx; c.vx *= -0.4; }
       if (c.hx + c.ox > right) { c.ox = right - c.hx; c.vx *= -0.4; }
-      if (Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.va) > 0.02) moving = true;
-      else { c.vx = c.vy = c.va = 0; }
+      if (Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.va) > 0.02 ||
+          Math.abs(c.ox) + Math.abs(c.oy) + Math.abs(c.a) > 0.3) moving = true;
+      else { c.vx = c.vy = c.va = 0; c.ox = c.oy = c.a = 0; }
     }
     return moving;
   }
 
   function render() {
-    // 0 → 0.1 still; 0.1 → 0.6 chips scatter; 0.45 → 0.75 quote fades in
-    const scatter = smooth(0.1, 0.6, progress);
-    const gone = smooth(0.25, 0.62, progress);
-    const cx0 = W / 2, cy0 = H * 0.62;
-
+    // Chips always stay in their pile at the bottom.
+    // Scroll: 0.08 → 0.38 header fades up; 0.4 → 0.7 quote fades in above the pile.
     for (const c of chips) {
-      let x = c.hx + c.ox, y = c.hy + c.oy, r = c.rot + c.a, o = c.op;
-      if (scatter > 0) {
-        const dx = x - cx0, dy = y - cy0, len = Math.hypot(dx, dy) || 1;
-        const dist = scatter * (W * 0.55) * c.fly;
-        x += (dx / len) * dist;
-        y += (dy / len) * dist * 0.8 - scatter * H * 0.25 * c.flyLift;
-        r += scatter * c.flySpin;
-        o *= 1 - gone;
-      }
+      const x = c.hx + c.ox, y = c.hy + c.oy, r = c.rot + c.a, o = c.op;
       c.el.style.transform = `translate3d(${x - c.w / 2}px, ${y - c.h / 2}px, 0) rotate(${r}deg)`;
       c.el.style.opacity = o;
     }
@@ -278,7 +288,7 @@
     header.style.opacity = 1 - hk;
     header.style.transform = `translateX(-50%) translateY(${-40 * hk}px)`;
 
-    const qk = smooth(0.45, 0.75, progress);
+    const qk = smooth(0.4, 0.7, progress);
     quote.style.opacity = qk;
     quote.style.transform = `translate(-50%, calc(-50% + ${(1 - qk) * 28}px))`;
   }

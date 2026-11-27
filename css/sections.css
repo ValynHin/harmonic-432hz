@@ -138,7 +138,7 @@
 }
 
 .scene__quote {
-  position: absolute; left: 50%; top: 50%;
+  position: absolute; left: 50%; top: 31%; /* above the pile of chips */
   width: calc(850px * var(--s)); /* Figma box is 803; the browser needs 850 for the same line breaks */
   transform: translate(-50%, -50%);
   text-align: center; color: var(--ink);
